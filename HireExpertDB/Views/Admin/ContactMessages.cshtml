@@ -1,0 +1,54 @@
+@model List<ContactMessage>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Contact Messages";
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">Contact Messages</h2>
+    <p class="text-muted-soft mb-0">Messages submitted through the public Contact Us page.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="he-empty-state">
+        <div class="empty-icon"><i class="bi bi-envelope-open"></i></div>
+        <h5>No contact messages yet</h5>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var m in Model)
+        {
+            <div class="he-card p-4" style="@(m.Status == ContactMessageStatus.New ? "border-left:4px solid var(--peach-accent);" : "")">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h6 class="mb-0">@m.Subject</h6>
+                            <span class="badge-soft @(m.Status == ContactMessageStatus.New ? "badge-soft-peach" : m.Status == ContactMessageStatus.Replied ? "badge-soft-success" : "badge-soft-lavender")">@m.Status</span>
+                        </div>
+                        <div class="small text-muted-soft mb-2">@m.FullName &bull; <a href="mailto:@m.Email">@m.Email</a> &bull; @m.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                        <p class="small mb-0 bg-light p-3 rounded-3" style="white-space:pre-line;">@m.Message</p>
+                    </div>
+                    <div class="d-flex flex-md-column gap-2 flex-shrink-0">
+                        <form asp-action="UpdateContactStatus" method="post">
+                            <input type="hidden" name="id" value="@m.Id" />
+                            <input type="hidden" name="status" value="@ContactMessageStatus.Read" />
+                            <button type="submit" class="btn btn-soft-outline btn-sm w-100">Mark Read</button>
+                        </form>
+                        <form asp-action="UpdateContactStatus" method="post">
+                            <input type="hidden" name="id" value="@m.Id" />
+                            <input type="hidden" name="status" value="@ContactMessageStatus.Replied" />
+                            <button type="submit" class="btn btn-lavender btn-sm w-100">Mark Replied</button>
+                        </form>
+                        <form asp-action="DeleteContactMessage" method="post" onsubmit="return confirm('Delete this message?');">
+                            <input type="hidden" name="id" value="@m.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

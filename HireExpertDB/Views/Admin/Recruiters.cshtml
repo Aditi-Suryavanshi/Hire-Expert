@@ -1,0 +1,74 @@
+@model List<RecruiterProfile>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Manage Recruiters";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Manage Recruiters</h2>
+        <p class="text-muted-soft mb-0">Oversee registered companies, verification states, and recruiter accounts.</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search recruiter or company..." />
+        <button type="submit" class="btn btn-lavender btn-sm px-3">Search</button>
+    </form>
+</div>
+
+<div class="he-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead>
+                <tr><th>Recruiter</th><th>Company</th><th>Email</th><th>Jobs</th><th>Verification</th><th>Account</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.User.FullName</td>
+                        <td>@(r.CompanyProfile?.CompanyName ?? "—")</td>
+                        <td class="small text-muted-soft">@r.User.Email</td>
+                        <td><span class="badge-soft badge-soft-blue">@r.Jobs.Count</span></td>
+                        <td><span class="badge-soft @BadgeHelper.VerificationStatusClass(r.VerificationStatus)">@BadgeHelper.VerificationStatusLabel(r.VerificationStatus)</span></td>
+                        <td>
+                            @if (r.User.IsBlocked) { <span class="badge-soft badge-soft-danger">Suspended</span> }
+                            else if (r.User.IsActive) { <span class="badge-soft badge-soft-success">Active</span> }
+                            else { <span class="badge-soft badge-soft-muted">Inactive</span> }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                @if (r.VerificationStatus != RecruiterVerificationStatus.Approved)
+                                {
+                                    <form asp-action="VerifyRecruiter" method="post">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="status" value="@RecruiterVerificationStatus.Approved" />
+                                        <input type="hidden" name="returnAction" value="Recruiters" />
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                }
+                                @if (r.User.IsActive && !r.User.IsBlocked)
+                                {
+                                    <form asp-action="SetUserStatus" method="post">
+                                        <input type="hidden" name="userId" value="@r.UserId" />
+                                        <input type="hidden" name="statusAction" value="block" />
+                                        <input type="hidden" name="returnAction" value="Recruiters" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Suspend</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="SetUserStatus" method="post">
+                                        <input type="hidden" name="userId" value="@r.UserId" />
+                                        <input type="hidden" name="statusAction" value="activate" />
+                                        <input type="hidden" name="returnAction" value="Recruiters" />
+                                        <button type="submit" class="btn btn-soft-outline btn-sm">Activate</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

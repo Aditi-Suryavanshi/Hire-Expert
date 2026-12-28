@@ -1,0 +1,47 @@
+@model List<Application>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "System Applications";
+    var statusFilter = (ApplicationStatus?)ViewBag.StatusFilter;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">System-Wide Applications</h2>
+        <p class="text-muted-soft mb-0">Read-only overview of all @ViewBag.TotalCount applications across HireExpert.</p>
+    </div>
+    <form method="get">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            @foreach (var s in Enum.GetValues<ApplicationStatus>())
+            {
+                <option value="@s" selected="@(statusFilter == s)">@BadgeHelper.ApplicationStatusLabel(s)</option>
+            }
+        </select>
+    </form>
+</div>
+
+<div class="he-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead><tr><th>Candidate</th><th>Job Title</th><th>Company</th><th>Recruiter</th><th>Applied</th><th>Status</th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center py-4 text-muted-soft">No applications recorded yet.</td></tr>
+                }
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@a.CandidateProfile.User.FullName</td>
+                        <td>@a.Job.Title</td>
+                        <td>@a.Job.CompanyProfile.CompanyName</td>
+                        <td class="small text-muted-soft">@a.Job.RecruiterProfile.User.FullName</td>
+                        <td class="small text-muted-soft">@a.AppliedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td><span class="badge-soft @BadgeHelper.ApplicationStatusClass(a.Status)">@BadgeHelper.ApplicationStatusLabel(a.Status)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+/* Admin Dashboard Specific Accents */
+.role-admin .sidebar-role-badge {
+    background: var(--peach-soft);
+    color: var(--peach-deep);
+}
+
+.role-admin .sidebar-link.active {
+    background: linear-gradient(135deg, rgba(176, 213, 232, 0.3), rgba(255, 191, 163, 0.35));
+    box-shadow: inset 3px 0 0 var(--peach-deep);
+}
+
+.chart-card {
+    padding: 1.45rem;
+    height: 100%;
+}
+
+.chart-container {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+.activity-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.activity-timeline li {
+    position: relative;
+    padding-left: 1.6rem;
+    padding-bottom: 1.1rem;
+    border-left: 2px solid var(--soft-border);
+    margin-left: 0.4rem;
+}
+
+.activity-timeline li:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.activity-timeline li::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--lavender-accent);
+    box-shadow: 0 0 0 3px var(--soft-lavender-light);
+}
+
+.verification-card {
+    padding: 1.5rem;
+    border-left: 4px solid var(--peach-accent);
+}
+
+.report-toolbar {
+    padding: 1.35rem;
+    margin-bottom: 1.35rem;
+}

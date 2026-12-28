@@ -1,0 +1,33 @@
+@model List<Interview>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Interviews";
+}
+<div class="mb-4">
+    <h2 class="mb-1">Scheduled Interviews</h2>
+    <p class="text-muted-soft mb-0">System-wide interview activity across verified employers.</p>
+</div>
+<div class="he-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead><tr><th>Candidate</th><th>Job</th><th>Company</th><th>Date &amp; Time</th><th>Mode</th><th>Status</th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center py-4 text-muted-soft">No interviews scheduled yet.</td></tr>
+                }
+                @foreach (var iv in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@iv.Application.CandidateProfile.User.FullName</td>
+                        <td>@iv.Application.Job.Title</td>
+                        <td>@iv.Application.Job.CompanyProfile.CompanyName</td>
+                        <td class="small">@iv.ScheduledAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td class="small">@BadgeHelper.InterviewModeLabel(iv.Mode)</td>
+                        <td><span class="badge-soft @BadgeHelper.InterviewStatusClass(iv.Status)">@iv.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

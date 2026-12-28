@@ -1,0 +1,171 @@
+@model PostJobViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Model.Id.HasValue ? "Edit Job" : "Post New Job";
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">@ViewData["Title"]</h2>
+    <p class="text-muted-soft mb-0">Submitted jobs are reviewed by an administrator before appearing publicly.</p>
+</div>
+
+<form asp-action="PostJob" method="post" data-loading-btn="true">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="he-alert he-alert-danger mb-3"></div>
+
+    <!-- Section 1 -->
+    <div class="he-card form-section-card">
+        <div class="form-section-title"><span class="form-section-num">1</span> Basic Information</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. ASP.NET Core Developer" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Company</label>
+                <input value="@Model.CompanyName" class="form-control bg-light" readonly />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">Select Category</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EmploymentType" class="form-label"></label>
+                <select asp-for="EmploymentType" asp-items="Html.GetEnumSelectList<EmploymentType>()" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="NumberOfOpenings" class="form-label"></label>
+                <input asp-for="NumberOfOpenings" type="number" min="1" class="form-control" />
+                <span asp-validation-for="NumberOfOpenings" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="he-card form-section-card">
+        <div class="form-section-title"><span class="form-section-num">2</span> Job Description &amp; Skills</div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" rows="4" class="form-control" placeholder="Describe the role, team, and impact..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Responsibilities" class="form-label"></label>
+                <textarea asp-for="Responsibilities" rows="3" class="form-control" placeholder="List key duties..."></textarea>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Qualifications" class="form-label"></label>
+                <textarea asp-for="Qualifications" rows="3" class="form-control" placeholder="Education, certifications, experience..."></textarea>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RequiredSkills" class="form-label"></label>
+                <input asp-for="RequiredSkills" class="form-control" placeholder="C#, ASP.NET Core, SQL Server, JavaScript" />
+                <span asp-validation-for="RequiredSkills" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PreferredSkills" class="form-label"></label>
+                <input asp-for="PreferredSkills" class="form-control" placeholder="Azure, Docker, SignalR" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Benefits" class="form-label"></label>
+                <input asp-for="Benefits" class="form-control" placeholder="Health insurance, remote stipend, learning budget..." />
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="he-card form-section-card">
+        <div class="form-section-title"><span class="form-section-num">3</span> Experience &amp; Salary</div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="MinExperienceYears" class="form-label"></label>
+                <input asp-for="MinExperienceYears" type="number" step="0.5" min="0" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="MaxExperienceYears" class="form-label"></label>
+                <input asp-for="MaxExperienceYears" type="number" step="0.5" min="0" class="form-control" />
+                <span asp-validation-for="MaxExperienceYears" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="MinSalary" class="form-label"></label>
+                <input asp-for="MinSalary" type="number" step="1000" min="0" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label asp-for="MaxSalary" class="form-label"></label>
+                <input asp-for="MaxSalary" type="number" step="1000" min="0" class="form-control" />
+                <span asp-validation-for="MaxSalary" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="SalaryPeriod" class="form-label"></label>
+                <select asp-for="SalaryPeriod" asp-items="Html.GetEnumSelectList<SalaryPeriod>()" class="form-select"></select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="he-card form-section-card">
+        <div class="form-section-title"><span class="form-section-num">4</span> Location &amp; Work Mode</div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="Country" class="form-label"></label>
+                <input asp-for="Country" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="State" class="form-label"></label>
+                <input asp-for="State" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="City" class="form-label"></label>
+                <input asp-for="City" class="form-control" placeholder="e.g. Bengaluru" />
+                <span asp-validation-for="City" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="WorkMode" class="form-label"></label>
+                <select asp-for="WorkMode" asp-items="Html.GetEnumSelectList<WorkMode>()" class="form-select"></select>
+            </div>
+            <div class="col-12">
+                <label asp-for="FullAddress" class="form-label"></label>
+                <input asp-for="FullAddress" class="form-control" placeholder="Office location (if onsite/hybrid)" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 5 -->
+    <div class="he-card form-section-card">
+        <div class="form-section-title"><span class="form-section-num">5</span> Application Details</div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="ApplicationDeadline" class="form-label"></label>
+                <input asp-for="ApplicationDeadline" type="date" class="form-control" />
+                <span asp-validation-for="ApplicationDeadline" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ContactEmail" class="form-label"></label>
+                <input asp-for="ContactEmail" class="form-control" />
+            </div>
+            <div class="col-md-12">
+                <label asp-for="AdditionalInstructions" class="form-label"></label>
+                <textarea asp-for="AdditionalInstructions" rows="2" class="form-control" placeholder="Portfolio links, assessment notes, etc."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="submitAction" value="submit" class="btn btn-peach px-4 py-2"><i class="bi bi-send me-1"></i> Submit for Approval</button>
+        <button type="submit" name="submitAction" value="draft" class="btn btn-lavender px-4 py-2" formnovalidate><i class="bi bi-save me-1"></i> Save as Draft</button>
+        <a asp-action="ManageJobs" class="btn btn-soft-outline px-4 py-2">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

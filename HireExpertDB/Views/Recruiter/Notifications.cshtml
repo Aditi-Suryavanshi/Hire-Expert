@@ -1,0 +1,45 @@
+@model List<Notification>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Notifications</h2>
+        <p class="text-muted-soft mb-0">Application alerts, job approval updates, and admin notices.</p>
+    </div>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllNotificationsRead" method="post">
+            <button type="submit" class="btn btn-lavender btn-sm"><i class="bi bi-check2-all me-1"></i>Mark All Read</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="he-empty-state">
+        <div class="empty-icon"><i class="bi bi-bell-slash"></i></div>
+        <h5>No notifications yet</h5>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-2">
+        @foreach (var n in Model)
+        {
+            <div class="he-card p-3 p-md-4 d-flex justify-content-between align-items-center gap-3" style="@(n.IsRead ? "" : "border-left:4px solid var(--peach-accent);background:var(--peach-soft);")">
+                <div>
+                    <div class="fw-bold">@n.Title</div>
+                    <div class="small text-muted-soft">@n.Message</div>
+                    <div class="small text-muted-soft mt-1" style="font-size:0.75rem;">@n.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                </div>
+                <form asp-action="DeleteNotification" method="post">
+                    <input type="hidden" name="id" value="@n.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+            </div>
+        }
+    </div>
+}

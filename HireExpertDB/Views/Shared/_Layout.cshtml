@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – HireExpert</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/animations.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        var isHome = controller == "Home" && action == "Index";
+    }
+
+    @if (isHome)
+    {
+        <!-- Logo Cutout Reveal Intro -->
+        <div id="heRevealOverlay" class="he-reveal-overlay" aria-hidden="true">
+            <div class="he-reveal-stage">
+                <img src="~/icons/hireexpert-icon.svg" alt="" class="he-reveal-icon" />
+                <div class="he-reveal-wordmark-wrap">
+                    <div class="he-reveal-wordmark">Hire<span>Expert</span><span class="dot-accent">.</span></div>
+                </div>
+            </div>
+            <div class="he-reveal-tagline">Connecting Talent With Opportunity</div>
+        </div>
+    }
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar navbar-expand-lg he-navbar">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <img src="~/icons/hireexpert-logo.svg" alt="HireExpert – Connecting Talent With Opportunity" />
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2 text-dark"></i>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link he-nav-link @(controller == "Home" && action == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link he-nav-link @(controller == "Jobs" ? "active" : "")" asp-controller="Jobs" asp-action="Index">Find Jobs</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link he-nav-link @(controller == "Home" && action == "Companies" ? "active" : "")" asp-controller="Home" asp-action="Companies">Companies</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link he-nav-link @(controller == "Home" && action == "About" ? "active" : "")" asp-controller="Home" asp-action="About">About Us</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link he-nav-link @(controller == "Home" && action == "Contact" ? "active" : "")" asp-controller="Home" asp-action="Contact">Contact Us</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var dashController = User.IsInRole(Roles.Admin) ? "Admin" : User.IsInRole(Roles.Recruiter) ? "Recruiter" : "Candidate";
+                            <a class="btn btn-lavender btn-sm px-3 py-2" asp-controller="@dashController" asp-action="Dashboard">
+                                <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+                            </a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-soft-outline btn-sm px-3 py-2">
+                                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-soft-outline px-3 py-2" asp-controller="Account" asp-action="Login">Login</a>
+                            <div class="dropdown">
+                                <button class="btn btn-peach px-3 py-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Register
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="RegisterCandidate">
+                                            <i class="bi bi-person-badge me-2 text-primary"></i>As Candidate
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="RegisterRecruiter">
+                                            <i class="bi bi-building me-2" style="color:#7A68CE;"></i>As Recruiter
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-enter">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="he-footer">
+        <div class="container">
+            <div class="row g-4 pb-4">
+                <div class="col-lg-4 col-md-6">
+                    <img src="~/icons/hireexpert-logo.svg" alt="HireExpert" style="height:40px;" class="mb-3" />
+                    <p class="text-muted-soft small mb-3" style="max-width:320px;">
+                        HireExpert connects ambitious candidates with verified recruiters and forward-thinking companies on a single modern recruitment platform.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="social-pill" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="social-pill" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-pill" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="social-pill" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6>Quick Links</h6>
+                    <a class="footer-link" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="footer-link" asp-controller="Jobs" asp-action="Index">Find Jobs</a>
+                    <a class="footer-link" asp-controller="Home" asp-action="Companies">Companies</a>
+                    <a class="footer-link" asp-controller="Home" asp-action="About">About Us</a>
+                    <a class="footer-link" asp-controller="Home" asp-action="Contact">Contact Us</a>
+                </div>
+                <div class="col-lg-3 col-md-3 col-6">
+                    <h6>Job Categories</h6>
+                    <a class="footer-link" asp-controller="Jobs" asp-action="Index" asp-route-Query="Software">Software Development</a>
+                    <a class="footer-link" asp-controller="Jobs" asp-action="Index" asp-route-Query="Data">Data Science</a>
+                    <a class="footer-link" asp-controller="Jobs" asp-action="Index" asp-route-Query="Security">Cyber Security</a>
+                    <a class="footer-link" asp-controller="Jobs" asp-action="Index" asp-route-Query="Marketing">Marketing</a>
+                    <a class="footer-link" asp-controller="Jobs" asp-action="Index" asp-route-Query="Finance">Finance</a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6>Contact Information</h6>
+                    <p class="small text-muted-soft mb-2"><i class="bi bi-envelope me-2" style="color:var(--lavender-deep);"></i>support@hireexpert.com</p>
+                    <p class="small text-muted-soft mb-2"><i class="bi bi-telephone me-2" style="color:var(--lavender-deep);"></i>+91 98000 12345</p>
+                    <p class="small text-muted-soft mb-3"><i class="bi bi-geo-alt me-2" style="color:var(--lavender-deep);"></i>Bengaluru &amp; Ahmedabad, India</p>
+                    <div class="d-flex gap-3 small">
+                        <a class="text-muted-soft" asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                        <a class="text-muted-soft" asp-controller="Home" asp-action="Terms">Terms &amp; Conditions</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted-soft">
+                <span>&copy; @DateTime.Now.Year HireExpert. All rights reserved.</span>
+                <span>Connecting Talent With Opportunity</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

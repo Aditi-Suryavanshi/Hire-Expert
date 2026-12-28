@@ -1,0 +1,96 @@
+@model List<Job>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Manage Jobs";
+    var filter = (string)ViewBag.StatusFilter;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Manage Jobs</h2>
+        <p class="text-muted-soft mb-0">Approve, reject, feature, deactivate, or moderate all platform job listings.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-1">
+        @foreach (var tab in new[] { ("all", "All"), ("pending", "Pending"), ("approved", "Approved"), ("active", "Active"), ("rejected", "Rejected"), ("expired", "Expired") })
+        {
+            <a asp-action="Jobs" asp-route-status="@tab.Item1" class="btn btn-sm @(filter.Equals(tab.Item1, StringComparison.OrdinalIgnoreCase) ? "btn-peach" : "btn-soft-outline")">@tab.Item2</a>
+        }
+    </div>
+</div>
+
+<div class="he-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead>
+                <tr><th>Job</th><th>Company</th><th>Category</th><th>Applicants</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center py-4 text-muted-soft">No jobs found for this filter.</td></tr>
+                }
+                @foreach (var j in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@j.Title</div>
+                            <div class="small text-muted-soft">@j.LocationDisplay &bull; Deadline @j.ApplicationDeadlineUtc.ToLocalTime().ToString("dd MMM yyyy")</div>
+                        </td>
+                        <td class="small">@j.CompanyProfile.CompanyName</td>
+                        <td class="small">@j.Category.Name</td>
+                        <td><span class="badge-soft badge-soft-blue">@j.Applications.Count</span></td>
+                        <td>
+                            <span class="badge-soft @BadgeHelper.JobStatusClass(j.Status)">@BadgeHelper.JobStatusLabel(j.Status)</span>
+                            @if (j.IsFeatured) { <span class="badge-soft badge-soft-peach ms-1"><i class="bi bi-star-fill"></i></span> }
+                            @if (!j.IsActive) { <span class="badge-soft badge-soft-muted ms-1">Off</span> }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap align-items-center">
+                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@j.Id" class="btn btn-soft-outline btn-sm" title="View"><i class="bi bi-eye"></i></a>
+                                @if (j.Status == JobStatus.PendingApproval || j.Status == JobStatus.Rejected)
+                                {
+                                    <form asp-action="UpdateJobStatus" method="post">
+                                        <input type="hidden" name="id" value="@j.Id" />
+                                        <input type="hidden" name="status" value="@JobStatus.Approved" />
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                }
+                                @if (j.Status == JobStatus.PendingApproval || j.Status == JobStatus.Approved)
+                                {
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal-@j.Id">Reject</button>
+                                    <div class="modal fade" id="rejectModal-@j.Id" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <form asp-action="UpdateJobStatus" method="post">
+                                                    <input type="hidden" name="id" value="@j.Id" />
+                                                    <input type="hidden" name="status" value="@JobStatus.Rejected" />
+                                                    <div class="modal-header"><h6 class="modal-title fw-bold">Reject '@j.Title'</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                                                    <div class="modal-body">
+                                                        <label class="form-label">Rejection Reason</label>
+                                                        <textarea name="rejectionReason" rows="3" class="form-control" required placeholder="Explain why this listing was rejected..."></textarea>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-soft-outline btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm">Reject Job</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <form asp-action="ToggleJobActive" method="post">
+                                    <input type="hidden" name="id" value="@j.Id" />
+                                    <button type="submit" class="btn btn-soft-outline btn-sm" title="Toggle Active"><i class="bi @(j.IsActive ? "bi-pause" : "bi-play")"></i></button>
+                                </form>
+                                <form asp-action="DeleteJob" method="post" onsubmit="return confirm('Delete this job permanently?');">
+                                    <input type="hidden" name="id" value="@j.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

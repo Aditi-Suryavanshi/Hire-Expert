@@ -1,0 +1,205 @@
+@model CandidateDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Candidate Dashboard";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Hello, @Model.Profile.User.FullName 👋</h2>
+        <p class="text-muted-soft mb-0">Here is your live recruitment summary and recommended roles.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Profile" class="btn btn-soft-outline btn-sm"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+        <a asp-action="FindJobs" class="btn btn-peach btn-sm"><i class="bi bi-search me-1"></i>Find Jobs</a>
+    </div>
+</div>
+
+<!-- Profile Completion Banner -->
+<div class="he-card p-4 mb-4 bg-soft-gradient border-0 dash-card-anim">
+    <div class="row align-items-center g-3">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small">Profile Completion</span>
+                <span class="badge-soft badge-soft-lavender">@Model.ProfileCompletion%</span>
+            </div>
+            <div class="he-progress mb-2">
+                <div class="he-progress-bar" style="width:@Model.ProfileCompletion%;"></div>
+            </div>
+            <div class="small text-muted-soft">
+                @(Model.ProfileCompletion < 100 ? "Add your skills, education, experience, and resume to stand out to recruiters." : "Awesome! Your profile is 100% complete and ready for recruiters.")
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a asp-action="Resume" class="btn btn-lavender btn-sm me-2"><i class="bi bi-file-earmark-arrow-up me-1"></i>Resume</a>
+            <a asp-action="Profile" class="btn btn-soft-outline btn-sm bg-white">Complete Profile</a>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2 col-md-4 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.TotalApplied</div><div class="kpi-label">Applied Jobs</div></div>
+            <div class="kpi-icon kpi-blue"><i class="bi bi-send-check"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2 col-md-4 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.PendingCount</div><div class="kpi-label">Pending</div></div>
+            <div class="kpi-icon kpi-lavender"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2 col-md-4 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.ShortlistedCount</div><div class="kpi-label">Shortlisted</div></div>
+            <div class="kpi-icon kpi-teal"><i class="bi bi-star"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2 col-md-4 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.InterviewScheduledCount</div><div class="kpi-label">Interviews</div></div>
+            <div class="kpi-icon kpi-peach"><i class="bi bi-calendar-event"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2 col-md-4 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.SelectedCount</div><div class="kpi-label">Selected</div></div>
+            <div class="kpi-icon kpi-success"><i class="bi bi-trophy"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2 col-md-4 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.SavedJobsCount</div><div class="kpi-label">Saved Jobs</div></div>
+            <div class="kpi-icon kpi-lavender"><i class="bi bi-bookmark-heart"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Applications -->
+    <div class="col-lg-8">
+        <div class="he-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recently Applied Jobs</h5>
+                <a asp-action="Applications" class="small fw-semibold">View All &rarr;</a>
+            </div>
+            @if (Model.RecentApplications.Count == 0)
+            {
+                <div class="he-empty-state py-4">
+                    <div class="empty-icon"><i class="bi bi-file-earmark-plus"></i></div>
+                    <h6>No applications yet</h6>
+                    <p class="small text-muted-soft mb-3">Explore active listings and submit your first application.</p>
+                    <a asp-action="FindJobs" class="btn btn-peach btn-sm">Browse Jobs</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table he-table mb-0">
+                        <thead>
+                            <tr><th>Job Title</th><th>Company</th><th>Applied</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var app in Model.RecentApplications)
+                            {
+                                <tr>
+                                    <td class="fw-semibold"><a asp-controller="Jobs" asp-action="Details" asp-route-id="@app.JobId" class="text-dark">@app.Job.Title</a></td>
+                                    <td class="text-muted-soft">@app.Job.CompanyProfile.CompanyName</td>
+                                    <td class="small text-muted-soft">@BadgeHelper.RelativeTime(app.AppliedAtUtc)</td>
+                                    <td><span class="badge-soft @BadgeHelper.ApplicationStatusClass(app.Status)">@BadgeHelper.ApplicationStatusLabel(app.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <!-- Recommended Jobs -->
+        <div class="he-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recommended For You</h5>
+                <a asp-action="FindJobs" class="small fw-semibold">Explore More &rarr;</a>
+            </div>
+            @if (Model.RecommendedJobs.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">All currently active roles have been applied to or none are available yet.</p>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var job in Model.RecommendedJobs)
+                    {
+                        <div class="col-md-6">
+                            <div class="he-card he-card-hover p-3 h-100">
+                                <div class="d-flex gap-2 align-items-start mb-2">
+                                    <img src="@(string.IsNullOrEmpty(job.CompanyProfile.LogoPath) ? "/images/company-placeholder.svg" : job.CompanyProfile.LogoPath)" alt="" class="company-logo-sm" style="width:40px;height:40px;" />
+                                    <div class="min-w-0">
+                                        <div class="fw-bold small text-truncate">@job.Title</div>
+                                        <div class="text-muted-soft" style="font-size:0.78rem;">@job.CompanyProfile.CompanyName</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 small text-muted-soft mb-2">
+                                    <span><i class="bi bi-geo-alt"></i> @job.LocationDisplay</span>
+                                    <span>&bull; @job.SalaryDisplay</span>
+                                </div>
+                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="btn btn-soft-outline btn-sm w-100">View &amp; Apply</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right Column: Upcoming Interviews & Notifications -->
+    <div class="col-lg-4">
+        <div class="he-card p-4 mb-4">
+            <h5 class="mb-3"><i class="bi bi-calendar-check me-2" style="color:var(--lavender-deep);"></i>Upcoming Interviews</h5>
+            @if (Model.UpcomingInterviews.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">No upcoming interviews scheduled right now.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var iv in Model.UpcomingInterviews)
+                    {
+                        <div class="p-3 rounded-3" style="background:var(--soft-lavender-light);border-left:3px solid var(--lavender-accent);">
+                            <div class="fw-bold small">@iv.Application.Job.Title</div>
+                            <div class="text-muted-soft" style="font-size:0.78rem;">@iv.Application.Job.CompanyProfile.CompanyName</div>
+                            <div class="small mt-1 fw-semibold"><i class="bi bi-clock me-1"></i>@iv.ScheduledAtUtc.ToLocalTime().ToString("dd MMM, hh:mm tt")</div>
+                            <div class="small text-muted-soft mt-1">@BadgeHelper.InterviewModeLabel(iv.Mode) &bull; @iv.MeetingLinkOrLocation</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="he-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Notifications</h5>
+                <a asp-action="Notifications" class="small fw-semibold">All &rarr;</a>
+            </div>
+            @if (Model.RecentNotifications.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">You're all caught up!</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var n in Model.RecentNotifications)
+                    {
+                        <div class="p-2 px-3 rounded-3 @(n.IsRead ? "bg-light" : "")" style="@(n.IsRead ? "" : "background:var(--powder-blue-soft);")">
+                            <div class="fw-semibold small">@n.Title</div>
+                            <div class="text-muted-soft" style="font-size:0.78rem;">@n.Message</div>
+                            <div class="text-muted-soft mt-1" style="font-size:0.7rem;">@BadgeHelper.RelativeTime(n.CreatedAtUtc)</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

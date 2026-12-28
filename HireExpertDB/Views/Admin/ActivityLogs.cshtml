@@ -1,0 +1,32 @@
+@model List<AdminLog>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Admin Activity Logs";
+}
+<div class="mb-4">
+    <h2 class="mb-1">Admin Activity Logs</h2>
+    <p class="text-muted-soft mb-0">Audit trail of sensitive administrative actions (no passwords or tokens logged).</p>
+</div>
+<div class="he-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead><tr><th>Timestamp</th><th>Administrator</th><th>Action</th><th>Entity</th><th>Description</th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center py-4 text-muted-soft">No administrative logs recorded yet.</td></tr>
+                }
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td class="small text-muted-soft text-nowrap">@l.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td class="fw-semibold small">@l.AdminUser.FullName</td>
+                        <td><span class="badge-soft badge-soft-lavender">@l.Action</span></td>
+                        <td class="small">@l.RelatedEntity</td>
+                        <td class="small text-muted-soft">@l.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

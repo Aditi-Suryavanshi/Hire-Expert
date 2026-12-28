@@ -1,0 +1,225 @@
+@model CandidateProfileEditViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">My Profile</h2>
+        <p class="text-muted-soft mb-0">Keep your personal and professional details updated for recruiters.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="small fw-semibold text-muted-soft">Completion:</span>
+        <span class="badge-soft badge-soft-lavender fs-6">@Model.ProfileCompletion%</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Personal & Professional Form -->
+    <div class="col-lg-8">
+        <form asp-action="Profile" method="post" enctype="multipart/form-data" class="he-card p-4" data-loading-btn="true">
+            <div asp-validation-summary="ModelOnly" class="he-alert he-alert-danger mb-3"></div>
+
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <img src="@(string.IsNullOrEmpty(Model.ProfilePhotoPath) ? "/images/profile-placeholder.svg" : Model.ProfilePhotoPath)" alt="Profile photo" class="avatar-lg" />
+                <div>
+                    <label class="form-label mb-1">Profile Photo</label>
+                    <input type="file" name="ProfilePhotoFile" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
+                    <span asp-validation-for="ProfilePhotoFile" class="text-danger small"></span>
+                    <div class="form-text small">JPG, PNG, or WEBP (Max 2 MB).</div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">Personal Information</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    <input value="@Model.Email" class="form-control bg-light" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MobileNumber" class="form-label"></label>
+                    <input asp-for="MobileNumber" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Gender" class="form-label"></label>
+                    <select asp-for="Gender" class="form-select">
+                        <option value="">Prefer not to say</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Non-binary">Non-binary</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CurrentLocation" class="form-label"></label>
+                    <input asp-for="CurrentLocation" class="form-control" placeholder="e.g. Bengaluru, Karnataka" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" placeholder="Street / Area" />
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">Professional Information</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="ProfessionalTitle" class="form-label"></label>
+                    <input asp-for="ProfessionalTitle" class="form-control" placeholder="e.g. Full-Stack .NET Developer" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CurrentCompany" class="form-label"></label>
+                    <input asp-for="CurrentCompany" class="form-control" placeholder="Current company (if employed)" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="TotalExperienceYears" class="form-label"></label>
+                    <input asp-for="TotalExperienceYears" type="number" step="0.5" min="0" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ExpectedSalary" class="form-label"></label>
+                    <input asp-for="ExpectedSalary" type="number" step="1000" min="0" class="form-control" placeholder="e.g. 600000" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="PreferredLocation" class="form-label"></label>
+                    <input asp-for="PreferredLocation" class="form-control" placeholder="e.g. Pune / Remote" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="CareerSummary" class="form-label"></label>
+                    <textarea asp-for="CareerSummary" rows="4" class="form-control" placeholder="Summarize your strengths, goals, and key achievements..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-peach px-4"><i class="bi bi-check2-circle me-1"></i> Save Profile Changes</button>
+        </form>
+    </div>
+
+    <!-- Skills, Education & Experience Side Panels -->
+    <div class="col-lg-4">
+        <!-- Skills -->
+        <div class="he-card p-4 mb-4">
+            <h5 class="mb-3"><i class="bi bi-lightning-charge me-1" style="color:var(--lavender-deep);"></i> Skills</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @if (Model.Skills.Count == 0)
+                {
+                    <span class="small text-muted-soft">No skills added yet.</span>
+                }
+                @foreach (var s in Model.Skills)
+                {
+                    <span class="skill-chip">
+                        @s.SkillName
+                        <form asp-action="RemoveSkill" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@s.Id" />
+                            <button type="submit" class="btn btn-sm p-0 border-0 text-danger ms-1" title="Remove">&times;</button>
+                        </form>
+                    </span>
+                }
+            </div>
+            <form asp-action="AddSkill" method="post" class="d-flex flex-column gap-2">
+                <input type="text" name="skillName" class="form-control form-control-sm" placeholder="e.g. ASP.NET Core" required />
+                <div class="d-flex gap-2">
+                    <select name="proficiencyLevel" class="form-select form-select-sm">
+                        <option>Beginner</option>
+                        <option selected>Intermediate</option>
+                        <option>Advanced</option>
+                    </select>
+                    <button type="submit" class="btn btn-lavender btn-sm px-3 flex-shrink-0">Add</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Education -->
+        <div class="he-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-mortarboard me-1" style="color:var(--lavender-deep);"></i> Education</h5>
+                <button class="btn btn-soft-outline btn-sm" data-bs-toggle="collapse" data-bs-target="#addEduForm">+ Add</button>
+            </div>
+            <div class="collapse mb-3" id="addEduForm">
+                <form asp-action="AddEducation" method="post" class="p-3 rounded-3 bg-light d-flex flex-column gap-2">
+                    <input type="text" name="Degree" class="form-control form-control-sm" placeholder="Degree (e.g. BCA)" required />
+                    <input type="text" name="Institution" class="form-control form-control-sm" placeholder="University / College" required />
+                    <input type="text" name="Specialization" class="form-control form-control-sm" placeholder="Specialization" />
+                    <div class="row g-2">
+                        <div class="col-6"><input type="number" name="PassingYear" class="form-control form-control-sm" placeholder="Year" value="2026" required /></div>
+                        <div class="col-6"><input type="text" name="Score" class="form-control form-control-sm" placeholder="CGPA / %" /></div>
+                    </div>
+                    <button type="submit" class="btn btn-peach btn-sm">Save Education</button>
+                </form>
+            </div>
+            @if (Model.Educations.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">Add your academic qualifications.</p>
+            }
+            @foreach (var e in Model.Educations)
+            {
+                <div class="border-bottom pb-2 mb-2 d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="fw-bold small">@e.Degree</div>
+                        <div class="text-muted-soft" style="font-size:0.78rem;">@e.Institution (@e.PassingYear)</div>
+                        @if (!string.IsNullOrEmpty(e.Score))
+                        {
+                            <div class="badge-soft badge-soft-blue mt-1">@e.Score</div>
+                        }
+                    </div>
+                    <form asp-action="RemoveEducation" method="post">
+                        <input type="hidden" name="id" value="@e.Id" />
+                        <button type="submit" class="btn btn-sm text-danger p-0 border-0"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <!-- Experience -->
+        <div class="he-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-briefcase me-1" style="color:var(--lavender-deep);"></i> Experience</h5>
+                <button class="btn btn-soft-outline btn-sm" data-bs-toggle="collapse" data-bs-target="#addExpForm">+ Add</button>
+            </div>
+            <div class="collapse mb-3" id="addExpForm">
+                <form asp-action="AddExperience" method="post" class="p-3 rounded-3 bg-light d-flex flex-column gap-2">
+                    <input type="text" name="JobTitle" class="form-control form-control-sm" placeholder="Job Title" required />
+                    <input type="text" name="CompanyName" class="form-control form-control-sm" placeholder="Company Name" required />
+                    <div class="row g-2">
+                        <div class="col-6"><label class="small text-muted-soft">Start</label><input type="date" name="StartDate" class="form-control form-control-sm" required /></div>
+                        <div class="col-6"><label class="small text-muted-soft">End</label><input type="date" name="EndDate" class="form-control form-control-sm" /></div>
+                    </div>
+                    <div class="form-check small">
+                        <input type="checkbox" name="IsCurrentlyWorking" value="true" class="form-check-input" id="currWork" />
+                        <label for="currWork" class="form-check-label">Currently working here</label>
+                    </div>
+                    <textarea name="Responsibilities" rows="2" class="form-control form-control-sm" placeholder="Key responsibilities..."></textarea>
+                    <button type="submit" class="btn btn-peach btn-sm">Save Experience</button>
+                </form>
+            </div>
+            @if (Model.Experiences.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">No work experience added yet.</p>
+            }
+            @foreach (var ex in Model.Experiences)
+            {
+                <div class="border-bottom pb-2 mb-2 d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="fw-bold small">@ex.JobTitle</div>
+                        <div class="text-muted-soft" style="font-size:0.78rem;">@ex.CompanyName</div>
+                        <div class="text-muted-soft" style="font-size:0.74rem;">@ex.StartDate.ToString("MMM yyyy") – @(ex.IsCurrentlyWorking ? "Present" : ex.EndDate?.ToString("MMM yyyy") ?? "—")</div>
+                    </div>
+                    <form asp-action="RemoveExperience" method="post">
+                        <input type="hidden" name="id" value="@ex.Id" />
+                        <button type="submit" class="btn btn-sm text-danger p-0 border-0"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

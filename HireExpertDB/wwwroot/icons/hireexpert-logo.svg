@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" width="260" height="56" role="img" aria-label="HireExpert Logo">
+  <defs>
+    <linearGradient id="heGradPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8EC3DF"/>
+      <stop offset="55%" stop-color="#B9AFE8"/>
+      <stop offset="100%" stop-color="#DCD6F7"/>
+    </linearGradient>
+    <linearGradient id="heGradPeach" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F5A98B"/>
+      <stop offset="100%" stop-color="#FFBFA3"/>
+    </linearGradient>
+    <linearGradient id="heGradBag" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B0D5E8"/>
+      <stop offset="100%" stop-color="#79B4D4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon Mark -->
+  <g transform="translate(4, 4)">
+    <!-- Rounded backdrop badge -->
+    <rect x="0" y="0" width="48" height="48" rx="14" fill="url(#heGradPrimary)" opacity="0.28"/>
+    <rect x="1.5" y="1.5" width="45" height="45" rx="12.5" fill="none" stroke="url(#heGradPrimary)" stroke-width="1.5"/>
+
+    <!-- Briefcase Handle -->
+    <path d="M18 16.5V14.5C18 13.12 19.12 12 20.5 12H27.5C28.88 12 30 13.12 30 14.5V16.5" fill="none" stroke="#253047" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Briefcase Body -->
+    <rect x="10.5" y="16.5" width="27" height="20.5" rx="5" fill="url(#heGradBag)" stroke="#253047" stroke-width="1.8"/>
+
+    <!-- Soft Lavender Center Flap -->
+    <path d="M10.5 22.5C10.5 22.5 17 26.8 24 26.8C31 26.8 37.5 22.5 37.5 22.5V21C37.5 18.51 35.49 16.5 33 16.5H15C12.51 16.5 10.5 18.51 10.5 21V22.5Z" fill="#DCD6F7" opacity="0.88"/>
+
+    <!-- Human Profile Silhouette (Candidate Connection) -->
+    <circle cx="21" cy="24.2" r="2.7" fill="#253047"/>
+    <path d="M15.8 33.4C15.8 30.2 18.1 28.4 21 28.4C23.9 28.4 26.2 30.2 26.2 33.4" fill="none" stroke="#253047" stroke-width="2.1" stroke-linecap="round"/>
+
+    <!-- Upward Career Growth Arrow (Warm Sunset Peach Accent) -->
+    <circle cx="34.5" cy="14" r="7.5" fill="#FFFFFF" stroke="#E6E8F0" stroke-width="1"/>
+    <path d="M31.6 16.8L37 11.4M37 11.4H33M37 11.4V15.4" fill="none" stroke="url(#heGradPeach)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="translate(64, 0)">
+    <text x="0" y="31" font-family="Plus Jakarta Sans, Poppins, Inter, Segoe UI, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.6" fill="#253047">Hire<tspan fill="#7A68CE">Expert</tspan></text>
+    <circle cx="131.5" cy="26.5" r="3" fill="#F5A98B"/>
+    <text x="0.5" y="45" font-family="Inter, Segoe UI, sans-serif" font-size="8.6" font-weight="600" letter-spacing="0.9" fill="#778096">CONNECTING TALENT WITH OPPORTUNITY</text>
+  </g>
+</svg>

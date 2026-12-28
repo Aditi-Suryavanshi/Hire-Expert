@@ -1,0 +1,24 @@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="he-alert he-alert-success mb-3" data-auto-dismiss="true" role="alert">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span class="flex-grow-1">@TempData["SuccessMessage"]</span>
+        <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="he-alert he-alert-danger mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span class="flex-grow-1">@TempData["ErrorMessage"]</span>
+        <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["InfoMessage"] != null)
+{
+    <div class="he-alert he-alert-info mb-3" data-auto-dismiss="true" role="alert">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <span class="flex-grow-1">@TempData["InfoMessage"]</span>
+        <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+    </div>
+}

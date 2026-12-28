@@ -1,0 +1,199 @@
+@model JobDetailsViewModel
+@{
+    ViewData["Title"] = Model.Job.Title;
+    var job = Model.Job;
+    var skills = job.RequiredSkills.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<section class="he-page-banner">
+    <div class="container">
+        <a asp-action="Index" class="small fw-semibold text-muted-soft d-inline-flex align-items-center mb-3">
+            <i class="bi bi-arrow-left me-1"></i> Back to Jobs
+        </a>
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="@(string.IsNullOrEmpty(job.CompanyProfile.LogoPath) ? "/images/company-placeholder.svg" : job.CompanyProfile.LogoPath)"
+                     alt="@job.CompanyProfile.CompanyName" class="company-logo-lg" />
+                <div>
+                    <h1 class="h2 mb-1">@job.Title</h1>
+                    <div class="text-muted-soft fw-medium">
+                        @job.CompanyProfile.CompanyName &bull; @job.Category.Name
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <span class="badge-soft badge-soft-blue">@BadgeHelper.EmploymentTypeLabel(job.EmploymentType)</span>
+                        <span class="badge-soft badge-soft-lavender">@job.WorkMode</span>
+                        <span class="badge-soft @(job.IsAcceptingApplications ? "badge-soft-success" : "badge-soft-danger")">
+                            @(job.IsAcceptingApplications ? "Actively Hiring" : "Closed / Expired")
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Candidate))
+                {
+                    <form asp-action="ToggleSave" method="post">
+                        <input type="hidden" name="jobId" value="@job.Id" />
+                        <button type="submit" class="btn @(Model.IsSaved ? "btn-lavender" : "btn-soft-outline")">
+                            <i class="bi @(Model.IsSaved ? "bi-bookmark-fill" : "bi-bookmark") me-1"></i>
+                            @(Model.IsSaved ? "Saved" : "Save Job")
+                        </button>
+                    </form>
+                }
+                @if (Model.HasApplied)
+                {
+                    <span class="btn btn-soft-outline disabled">
+                        <i class="bi bi-check2-circle text-success me-1"></i>
+                        Applied (@BadgeHelper.ApplicationStatusLabel(Model.ExistingApplicationStatus!.Value))
+                    </span>
+                }
+                else if (job.IsAcceptingApplications)
+                {
+                    if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Candidate))
+                    {
+                        <button type="button" class="btn btn-peach px-4" data-bs-toggle="modal" data-bs-target="#applyJobModal">
+                            <i class="bi bi-send me-1"></i> Apply Now
+                        </button>
+                    }
+                    else if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Jobs", new { id = job.Id })" class="btn btn-peach px-4">
+                            <i class="bi bi-send me-1"></i> Login to Apply
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <partial name="_AlertMessages" />
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="he-card p-4 p-md-5 mb-4">
+                    <h4 class="mb-3">Job Description</h4>
+                    <p class="text-muted-soft" style="white-space:pre-line;">@job.Description</p>
+
+                    @if (!string.IsNullOrWhiteSpace(job.Responsibilities))
+                    {
+                        <h5 class="mt-4 mb-2">Key Responsibilities</h5>
+                        <p class="text-muted-soft" style="white-space:pre-line;">@job.Responsibilities</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(job.Qualifications))
+                    {
+                        <h5 class="mt-4 mb-2">Qualifications</h5>
+                        <p class="text-muted-soft" style="white-space:pre-line;">@job.Qualifications</p>
+                    }
+
+                    <h5 class="mt-4 mb-2">Required Skills</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var s in skills)
+                        {
+                            <span class="skill-chip">@s</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(job.Benefits))
+                    {
+                        <h5 class="mt-4 mb-2">Benefits &amp; Perks</h5>
+                        <p class="text-muted-soft mb-0" style="white-space:pre-line;">@job.Benefits</p>
+                    }
+                </div>
+
+                @if (Model.SimilarJobs.Count > 0)
+                {
+                    <h5 class="mb-3">Similar Opportunities</h5>
+                    <div class="row g-3">
+                        @foreach (var sim in Model.SimilarJobs)
+                        {
+                            <div class="col-md-4">
+                                <div class="he-card he-card-hover p-3 h-100">
+                                    <h6 class="mb-1 text-truncate">@sim.Title</h6>
+                                    <div class="small text-muted-soft mb-2">@sim.CompanyProfile.CompanyName</div>
+                                    <div class="small mb-3"><i class="bi bi-geo-alt me-1"></i>@sim.LocationDisplay</div>
+                                    <a asp-action="Details" asp-route-id="@sim.Id" class="btn btn-soft-outline btn-sm w-100">View</a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="he-card p-4 mb-4">
+                    <h5 class="mb-3">Job Overview</h5>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Salary</span><strong class="text-end">@job.SalaryDisplay</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Experience</span><strong>@job.ExperienceDisplay</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Location</span><strong>@job.LocationDisplay</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Work Mode</span><strong>@job.WorkMode</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Employment</span><strong>@BadgeHelper.EmploymentTypeLabel(job.EmploymentType)</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Openings</span><strong>@job.NumberOfOpenings</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Posted</span><strong>@((job.ApprovedAtUtc ?? job.CreatedAtUtc).ToLocalTime().ToString("dd MMM yyyy"))</strong></li>
+                        <li class="d-flex justify-content-between"><span class="text-muted-soft">Deadline</span><strong class="text-danger">@job.ApplicationDeadlineUtc.ToLocalTime().ToString("dd MMM yyyy")</strong></li>
+                    </ul>
+                </div>
+
+                <div class="he-card p-4">
+                    <h5 class="mb-2">About @job.CompanyProfile.CompanyName</h5>
+                    <p class="small text-muted-soft mb-3">@(job.CompanyProfile.Description ?? "Verified company on HireExpert.")</p>
+                    @if (!string.IsNullOrWhiteSpace(job.CompanyProfile.Website))
+                    {
+                        <a href="@job.CompanyProfile.Website" target="_blank" rel="noopener noreferrer" class="btn btn-soft-outline btn-sm w-100">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Visit Website
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Apply Job Modal -->
+@if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Candidate) && !Model.HasApplied && job.IsAcceptingApplications)
+{
+    <div class="modal fade" id="applyJobModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form asp-action="Apply" method="post" data-loading-btn="true">
+                    <input type="hidden" name="jobId" value="@job.Id" />
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Apply for @job.Title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Select Resume</label>
+                            @if (Model.CandidateResumes.Count > 0)
+                            {
+                                <select name="resumeId" class="form-select">
+                                    @foreach (var r in Model.CandidateResumes)
+                                    {
+                                        <option value="@r.Id" selected="@r.IsPrimary">@r.OriginalFileName @(r.IsPrimary ? "(Primary)" : "") – @r.FileSizeDisplay</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning small rounded-3 py-2 mb-0">
+                                    No resume uploaded yet. You can still apply, or <a asp-controller="Candidate" asp-action="Resume" class="fw-bold">upload a resume first</a>.
+                                </div>
+                            }
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Cover Letter / Note (Optional)</label>
+                            <textarea name="coverLetter" rows="4" class="form-control" placeholder="Introduce yourself and share why you are a great fit..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-soft-outline" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-peach px-4"><i class="bi bi-send me-1"></i> Submit Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

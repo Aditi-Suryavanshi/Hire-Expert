@@ -1,0 +1,68 @@
+/* Recruiter Dashboard Specific Accents */
+.role-recruiter .sidebar-role-badge {
+    background: var(--soft-lavender-light);
+    color: var(--lavender-deep);
+}
+
+.role-recruiter .sidebar-link.active {
+    background: linear-gradient(135deg, rgba(220, 214, 247, 0.55), rgba(255, 191, 163, 0.25));
+    box-shadow: inset 3px 0 0 var(--peach-accent);
+}
+
+.verification-banner {
+    border-radius: 16px;
+    padding: 1.05rem 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    border: 1px solid transparent;
+}
+
+.verification-banner.pending {
+    background: linear-gradient(135deg, var(--peach-soft), #FFF7F3);
+    border-color: rgba(245, 169, 139, 0.45);
+    color: #9A4A2E;
+}
+
+.verification-banner.rejected {
+    background: var(--danger-bg);
+    border-color: rgba(185, 56, 47, 0.25);
+    color: var(--danger-text);
+}
+
+.form-section-card {
+    padding: 1.6rem;
+    margin-bottom: 1.35rem;
+}
+
+.form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--soft-border);
+}
+
+.form-section-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--powder-blue), var(--soft-lavender));
+    color: var(--primary-text);
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.interview-slot-card {
+    padding: 1.25rem;
+    border-left: 4px solid var(--lavender-accent);
+}

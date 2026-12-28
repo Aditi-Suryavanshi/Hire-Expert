@@ -1,0 +1,61 @@
+@model List<RecruiterProfile>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Recruiter Verification";
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">Recruiter Verification Queue</h2>
+    <p class="text-muted-soft mb-0">Approve genuine companies before allowing job publishing on HireExpert.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="he-empty-state">
+        <div class="empty-icon"><i class="bi bi-patch-check-fill"></i></div>
+        <h5>All caught up!</h5>
+        <p class="text-muted-soft mb-0">There are no pending recruiter verification requests right now.</p>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var r in Model)
+        {
+            <div class="he-card verification-card">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-4">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                            <h5 class="mb-0">@(r.CompanyProfile?.CompanyName ?? "Company")</h5>
+                            <span class="badge-soft @BadgeHelper.VerificationStatusClass(r.VerificationStatus)">@BadgeHelper.VerificationStatusLabel(r.VerificationStatus)</span>
+                        </div>
+                        <div class="small text-muted-soft mb-2">
+                            <strong>Recruiter:</strong> @r.User.FullName (@r.Designation) &bull; @r.User.Email &bull; @r.User.MobileNumber
+                        </div>
+                        <div class="small mb-2">
+                            <strong>Industry:</strong> @(r.CompanyProfile?.Industry ?? "—") &bull;
+                            <strong>Website:</strong>
+                            @if (!string.IsNullOrEmpty(r.CompanyProfile?.Website))
+                            {
+                                <a href="@r.CompanyProfile.Website" target="_blank" rel="noopener noreferrer">@r.CompanyProfile.Website</a>
+                            }
+                            else { <span>—</span> }
+                        </div>
+                        <div class="small text-muted-soft mb-2"><strong>Address:</strong> @(r.CompanyProfile?.Address ?? "—")</div>
+                        <p class="small bg-light p-3 rounded-3 mb-0">@(r.CompanyProfile?.Description ?? "No description provided.")</p>
+                    </div>
+
+                    <div style="min-width:260px;">
+                        <form asp-action="VerifyRecruiter" method="post" class="d-flex flex-column gap-2">
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <textarea name="notes" rows="2" class="form-control form-control-sm" placeholder="Optional note or rejection reason..."></textarea>
+                            <button type="submit" name="status" value="@RecruiterVerificationStatus.Approved" class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1"></i>Approve Recruiter</button>
+                            <button type="submit" name="status" value="@RecruiterVerificationStatus.AdditionalInfoRequested" class="btn btn-lavender btn-sm">Request More Info</button>
+                            <button type="submit" name="status" value="@RecruiterVerificationStatus.Rejected" class="btn btn-outline-danger btn-sm">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

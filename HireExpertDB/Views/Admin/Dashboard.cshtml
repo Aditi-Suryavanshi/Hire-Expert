@@ -1,0 +1,216 @@
+@model AdminDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Administrator Overview</h2>
+        <p class="text-muted-soft mb-0">Live platform metrics pulled directly from HireExpertDB.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="RecruiterVerification" class="btn btn-soft-outline btn-sm">
+            <i class="bi bi-patch-check me-1"></i>Verifications (@Model.PendingRecruiters)
+        </a>
+        <a asp-action="Jobs" asp-route-status="pending" class="btn btn-peach btn-sm">
+            <i class="bi bi-briefcase me-1"></i>Pending Jobs (@Model.PendingJobs)
+        </a>
+    </div>
+</div>
+
+<!-- Top KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.TotalUsers</div><div class="kpi-label">Total Users</div></div>
+            <div class="kpi-icon kpi-blue"><i class="bi bi-people"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.TotalCandidates</div><div class="kpi-label">Candidates</div></div>
+            <div class="kpi-icon kpi-teal"><i class="bi bi-person-badge"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.VerifiedRecruiters/@Model.TotalRecruiters</div><div class="kpi-label">Verified Recs</div></div>
+            <div class="kpi-icon kpi-lavender"><i class="bi bi-building-check"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.ActiveJobs</div><div class="kpi-label">Active Jobs</div></div>
+            <div class="kpi-icon kpi-success"><i class="bi bi-briefcase"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.PendingJobs</div><div class="kpi-label">Pending Jobs</div></div>
+            <div class="kpi-icon kpi-peach"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.TotalApplications</div><div class="kpi-label">Applications</div></div>
+            <div class="kpi-icon kpi-lavender"><i class="bi bi-file-earmark-check"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="he-card chart-card">
+            <h5 class="mb-3">Monthly Registrations &amp; Job Postings</h5>
+            <div class="chart-container">
+                <canvas id="monthlyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="he-card chart-card">
+            <h5 class="mb-3">Application Status Mix</h5>
+            <div class="chart-container">
+                <canvas id="adminAppStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables & Logs -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="he-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Job Postings</h5>
+                <a asp-action="Jobs" class="small fw-semibold">Manage All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table he-table mb-0">
+                    <thead><tr><th>Title</th><th>Company</th><th>Category</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var j in Model.RecentJobs)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@j.Title</td>
+                                <td class="small text-muted-soft">@j.CompanyProfile.CompanyName</td>
+                                <td class="small">@j.Category.Name</td>
+                                <td><span class="badge-soft @BadgeHelper.JobStatusClass(j.Status)">@BadgeHelper.JobStatusLabel(j.Status)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="he-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Registrations</h5>
+                <a asp-action="Candidates" class="small fw-semibold">View Candidates &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table he-table mb-0">
+                    <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var u in Model.RecentRegistrations)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@u.FullName</td>
+                                <td class="small text-muted-soft">@u.Email</td>
+                                <td class="small text-muted-soft">@BadgeHelper.RelativeTime(u.CreatedAtUtc)</td>
+                                <td>
+                                    @if (u.IsBlocked) { <span class="badge-soft badge-soft-danger">Blocked</span> }
+                                    else if (u.IsActive) { <span class="badge-soft badge-soft-success">Active</span> }
+                                    else { <span class="badge-soft badge-soft-muted">Inactive</span> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="he-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Admin Activity</h5>
+                <a asp-action="ActivityLogs" class="small fw-semibold">All Logs &rarr;</a>
+            </div>
+            @if (Model.RecentLogs.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">Administrative actions will be recorded here automatically.</p>
+            }
+            else
+            {
+                <ul class="activity-timeline">
+                    @foreach (var log in Model.RecentLogs)
+                    {
+                        <li>
+                            <div class="fw-bold small">@log.Action <span class="text-muted-soft fw-normal">• @log.RelatedEntity</span></div>
+                            <div class="small text-muted-soft">@log.Description</div>
+                            <div class="text-muted-soft" style="font-size:0.72rem;">@log.AdminUser.FullName &bull; @BadgeHelper.RelativeTime(log.CreatedAtUtc)</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const trendCanvas = document.getElementById('monthlyTrendChart');
+        if (trendCanvas && window.Chart) {
+            new Chart(trendCanvas, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels)),
+                    datasets: [
+                        {
+                            label: 'User Registrations',
+                            data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRegistrations)),
+                            backgroundColor: '#B0D5E8',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Job Postings',
+                            data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyJobPostings)),
+                            backgroundColor: '#DCD6F7',
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        const pieCanvas = document.getElementById('adminAppStatusChart');
+        if (pieCanvas && window.Chart) {
+            new Chart(pieCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ApplicationStatusLabels)),
+                    datasets: [{
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ApplicationStatusCounts)),
+                        backgroundColor: ['#B0D5E8', '#DCD6F7', '#9FD8D8', '#FFBFA3', '#8FD9AE', '#F4A3A3', '#DDE0EA'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 11 } } }
+                }
+            });
+        }
+    </script>
+}

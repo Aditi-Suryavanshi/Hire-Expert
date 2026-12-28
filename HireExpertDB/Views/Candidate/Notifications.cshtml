@@ -1,0 +1,67 @@
+@model List<Notification>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Notifications</h2>
+        <p class="text-muted-soft mb-0">Stay updated on application progress and interview alerts.</p>
+    </div>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllNotificationsRead" method="post">
+            <button type="submit" class="btn btn-lavender btn-sm"><i class="bi bi-check2-all me-1"></i>Mark All as Read</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="he-empty-state">
+        <div class="empty-icon"><i class="bi bi-bell-slash"></i></div>
+        <h5>No notifications yet</h5>
+        <p class="text-muted-soft mb-0">Alerts about your job applications and interviews will appear here.</p>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-2">
+        @foreach (var n in Model)
+        {
+            <div class="he-card p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" style="@(n.IsRead ? "" : "border-left:4px solid var(--lavender-accent);background:var(--powder-blue-soft);")">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="fw-bold">@n.Title</span>
+                        @if (!n.IsRead)
+                        {
+                            <span class="badge-soft badge-soft-peach">New</span>
+                        }
+                    </div>
+                    <p class="small text-muted-soft mb-1">@n.Message</p>
+                    <div class="small text-muted-soft" style="font-size:0.76rem;">
+                        @n.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        @if (!string.IsNullOrEmpty(n.LinkUrl))
+                        {
+                            <a href="@n.LinkUrl" class="ms-2 fw-semibold">Open &rarr;</a>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-shrink-0">
+                    @if (!n.IsRead)
+                    {
+                        <form asp-action="MarkNotificationRead" method="post">
+                            <input type="hidden" name="id" value="@n.Id" />
+                            <button type="submit" class="btn btn-soft-outline btn-sm bg-white">Mark Read</button>
+                        </form>
+                    }
+                    <form asp-action="DeleteNotification" method="post">
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

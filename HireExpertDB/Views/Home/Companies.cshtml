@@ -1,0 +1,73 @@
+@model List<CompanyDirectoryItemViewModel>
+@{
+    ViewData["Title"] = "Verified Companies";
+}
+
+<section class="he-page-banner">
+    <div class="container">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+                <span class="section-kicker"><i class="bi bi-buildings"></i> Employer Directory</span>
+                <h1 class="mb-2">Verified Companies Hiring Now</h1>
+                <p class="text-muted-soft mb-0">Every company listed here has passed administrator verification.</p>
+            </div>
+            <div class="col-lg-5">
+                <form method="get" class="d-flex gap-2">
+                    <input type="text" name="q" value="@ViewBag.SearchQuery" class="form-control" placeholder="Search company, industry, or city..." />
+                    <button type="submit" class="btn btn-peach px-4">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        @if (Model.Count == 0)
+        {
+            <div class="he-empty-state">
+                <div class="empty-icon"><i class="bi bi-building"></i></div>
+                <h5>No verified companies found</h5>
+                <p class="text-muted-soft mb-3">Try a different search keyword or register your company today.</p>
+                <a asp-controller="Home" asp-action="Companies" class="btn btn-soft-outline">Clear Search</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var company in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="he-card he-card-hover p-4 h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="@(string.IsNullOrEmpty(company.LogoPath) ? "/images/company-placeholder.svg" : company.LogoPath)"
+                                     alt="@company.CompanyName" class="company-logo-sm" />
+                                <div class="min-w-0">
+                                    <h5 class="mb-0 text-truncate">@company.CompanyName</h5>
+                                    <div class="small text-muted-soft">@(company.Industry ?? "Verified Employer")</div>
+                                </div>
+                            </div>
+                            <p class="small text-muted-soft flex-grow-1 mb-3">
+                                @(string.IsNullOrEmpty(company.Description) ? "Verified employer actively hiring on HireExpert." : (company.Description.Length > 140 ? company.Description[..140] + "…" : company.Description))
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                @if (!string.IsNullOrEmpty(company.City))
+                                {
+                                    <span class="badge-soft badge-soft-blue"><i class="bi bi-geo-alt"></i> @company.City</span>
+                                }
+                                @if (!string.IsNullOrEmpty(company.CompanySize))
+                                {
+                                    <span class="badge-soft badge-soft-lavender"><i class="bi bi-people"></i> @company.CompanySize</span>
+                                }
+                            </div>
+                            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                                <span class="badge-soft badge-soft-success">@company.OpenJobCount Open @(company.OpenJobCount == 1 ? "Role" : "Roles")</span>
+                                <a asp-controller="Jobs" asp-action="Index" asp-route-Query="@company.CompanyName" class="btn btn-soft-outline btn-sm">View Jobs</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,204 @@
+@model RecruiterDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Recruiter Dashboard";
+    var status = Model.RecruiterProfile.VerificationStatus;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">@(Model.CompanyProfile?.CompanyName ?? "Recruiter Dashboard")</h2>
+        <p class="text-muted-soft mb-0">Welcome back, @Model.RecruiterProfile.User.FullName. Manage postings, applicants, and interviews.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CompanyProfile" class="btn btn-soft-outline btn-sm"><i class="bi bi-building me-1"></i>Company Profile</a>
+        <a asp-action="PostJob" class="btn btn-peach btn-sm"><i class="bi bi-plus-circle me-1"></i>Post New Job</a>
+    </div>
+</div>
+
+@if (status != RecruiterVerificationStatus.Approved)
+{
+    <div class="verification-banner @(status == RecruiterVerificationStatus.Rejected ? "rejected" : "pending")">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi @(status == RecruiterVerificationStatus.Rejected ? "bi-x-octagon-fill" : "bi-hourglass-split") fs-4"></i>
+            <div>
+                <div class="fw-bold">Verification Status: @BadgeHelper.VerificationStatusLabel(status)</div>
+                <div class="small">
+                    @(status == RecruiterVerificationStatus.Pending ? "An administrator is reviewing your company details. You can save job drafts until approved." : (Model.RecruiterProfile.VerificationNotes ?? "Please update your company profile for review."))
+                </div>
+            </div>
+        </div>
+        <a asp-action="CompanyProfile" class="btn btn-soft-outline btn-sm bg-white">Review Profile</a>
+    </div>
+}
+
+<!-- KPI Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.TotalJobsPosted</div><div class="kpi-label">Jobs Posted</div></div>
+            <div class="kpi-icon kpi-blue"><i class="bi bi-briefcase"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.ActiveJobs</div><div class="kpi-label">Active Jobs</div></div>
+            <div class="kpi-icon kpi-success"><i class="bi bi-check2-circle"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.PendingApprovalJobs</div><div class="kpi-label">Pending Review</div></div>
+            <div class="kpi-icon kpi-peach"><i class="bi bi-hourglass"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.TotalApplications</div><div class="kpi-label">Applications</div></div>
+            <div class="kpi-icon kpi-lavender"><i class="bi bi-inbox"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.ShortlistedCandidates</div><div class="kpi-label">Shortlisted</div></div>
+            <div class="kpi-icon kpi-teal"><i class="bi bi-star"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2 dash-card-anim">
+        <div class="stat-kpi-card">
+            <div><div class="kpi-value">@Model.InterviewsScheduled</div><div class="kpi-label">Interviews</div></div>
+            <div class="kpi-icon kpi-blue"><i class="bi bi-calendar-event"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="he-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Applications</h5>
+                <a asp-action="Applications" class="small fw-semibold">Manage All &rarr;</a>
+            </div>
+            @if (Model.RecentApplications.Count == 0)
+            {
+                <div class="he-empty-state py-4 border-0">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <h6>No applications received yet</h6>
+                    <p class="small text-muted-soft mb-0">Once your approved jobs go live, incoming candidates will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table he-table mb-0">
+                        <thead><tr><th>Candidate</th><th>Job</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in Model.RecentApplications)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <a asp-action="CandidateDetails" asp-route-id="@a.CandidateProfileId" asp-route-applicationId="@a.Id" class="text-dark">@a.CandidateProfile.User.FullName</a>
+                                    </td>
+                                    <td class="small text-muted-soft">@a.Job.Title</td>
+                                    <td class="small text-muted-soft">@BadgeHelper.RelativeTime(a.AppliedAtUtc)</td>
+                                    <td><span class="badge-soft @BadgeHelper.ApplicationStatusClass(a.Status)">@BadgeHelper.ApplicationStatusLabel(a.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="he-card chart-card">
+            <h5 class="mb-3">Application Pipeline</h5>
+            <div class="chart-container" style="height:240px;">
+                <canvas id="recruiterPipelineChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="he-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recently Posted Jobs</h5>
+                <a asp-action="ManageJobs" class="small fw-semibold">Manage Jobs &rarr;</a>
+            </div>
+            @if (Model.RecentJobs.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">No jobs posted yet. Click "Post New Job" to create your first listing.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table he-table mb-0">
+                        <thead><tr><th>Job Title</th><th>Applicants</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var j in Model.RecentJobs)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@j.Title</td>
+                                    <td><span class="badge-soft badge-soft-blue">@j.Applications.Count</span></td>
+                                    <td><span class="badge-soft @BadgeHelper.JobStatusClass(j.Status)">@BadgeHelper.JobStatusLabel(j.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="he-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Upcoming Interviews</h5>
+                <a asp-action="Interviews" class="small fw-semibold">View All &rarr;</a>
+            </div>
+            @if (Model.UpcomingInterviews.Count == 0)
+            {
+                <p class="small text-muted-soft mb-0">No interviews scheduled yet.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var iv in Model.UpcomingInterviews)
+                    {
+                        <div class="p-3 rounded-3" style="background:var(--soft-lavender-light);border-left:3px solid var(--peach-accent);">
+                            <div class="fw-bold small">@iv.Application.CandidateProfile.User.FullName</div>
+                            <div class="text-muted-soft" style="font-size:0.78rem;">@iv.Application.Job.Title</div>
+                            <div class="small mt-1 fw-semibold">@iv.ScheduledAtUtc.ToLocalTime().ToString("dd MMM, hh:mm tt") &bull; @BadgeHelper.InterviewModeLabel(iv.Mode)</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ctx = document.getElementById('recruiterPipelineChart');
+        if (ctx && window.Chart) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ApplicationStatusLabels)),
+                    datasets: [{
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ApplicationStatusCounts)),
+                        backgroundColor: ['#B0D5E8', '#DCD6F7', '#9FD8D8', '#FFBFA3', '#8FD9AE', '#F4A3A3'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } }
+                }
+            });
+        }
+    </script>
+}

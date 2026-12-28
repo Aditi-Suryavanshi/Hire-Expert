@@ -1,0 +1,115 @@
+@model RegisterRecruiterViewModel
+@{
+    ViewData["Title"] = "Recruiter Registration";
+}
+
+<section class="auth-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10">
+                <div class="auth-card p-4 p-md-5">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                        <div>
+                            <h3 class="mb-1">Register Your Company as a Recruiter</h3>
+                            <p class="text-muted-soft small mb-0">Accounts are verified by an administrator before job publishing is enabled.</p>
+                        </div>
+                        <div class="auth-role-switch mb-0" style="min-width:260px;">
+                            <a asp-action="RegisterCandidate" class="auth-role-pill"><i class="bi bi-person-badge"></i> Candidate</a>
+                            <a asp-action="RegisterRecruiter" class="auth-role-pill active"><i class="bi bi-building"></i> Recruiter</a>
+                        </div>
+                    </div>
+
+                    <form asp-action="RegisterRecruiter" method="post" data-loading-btn="true">
+                        <div asp-validation-summary="ModelOnly" class="he-alert he-alert-danger mb-3"></div>
+
+                        <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-person-circle me-2" style="color:var(--lavender-deep);"></i>Personal Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="FullName" class="form-label"></label>
+                                <input asp-for="FullName" class="form-control" placeholder="Full name" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" placeholder="name@company.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="MobileNumber" class="form-label"></label>
+                                <input asp-for="MobileNumber" class="form-control" placeholder="Contact number" />
+                                <span asp-validation-for="MobileNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Designation" class="form-label"></label>
+                                <input asp-for="Designation" class="form-control" placeholder="e.g. HR Manager" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Password" class="form-label"></label>
+                                <div class="position-relative">
+                                    <input asp-for="Password" id="recPwd" class="form-control pe-5" placeholder="Min. 6 chars (A-z, 0-9)" />
+                                    <button type="button" class="password-toggle-btn" data-toggle-password="recPwd"><i class="bi bi-eye"></i></button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ConfirmPassword" class="form-label"></label>
+                                <input asp-for="ConfirmPassword" class="form-control" placeholder="Confirm password" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-buildings me-2" style="color:var(--lavender-deep);"></i>Company Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="CompanyName" class="form-label"></label>
+                                <input asp-for="CompanyName" class="form-control" placeholder="Registered company name" />
+                                <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Industry" class="form-label"></label>
+                                <input asp-for="Industry" class="form-control" placeholder="e.g. Software / FinTech" />
+                                <span asp-validation-for="Industry" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CompanyWebsite" class="form-label"></label>
+                                <input asp-for="CompanyWebsite" class="form-control" placeholder="https://company.com" />
+                                <span asp-validation-for="CompanyWebsite" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-12">
+                                <label asp-for="CompanyAddress" class="form-label"></label>
+                                <input asp-for="CompanyAddress" class="form-control" placeholder="Full office address" />
+                                <span asp-validation-for="CompanyAddress" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-12">
+                                <label asp-for="CompanyDescription" class="form-label"></label>
+                                <textarea asp-for="CompanyDescription" rows="3" class="form-control" placeholder="Briefly describe your company, mission, and products..."></textarea>
+                                <span asp-validation-for="CompanyDescription" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                            <div>
+                                <div class="form-check">
+                                    <input asp-for="AgreeToTerms" class="form-check-input" />
+                                    <label asp-for="AgreeToTerms" class="form-check-label small text-muted-soft">
+                                        I confirm these company details are accurate and agree to the <a asp-controller="Home" asp-action="Terms" target="_blank">Terms &amp; Conditions</a>.
+                                    </label>
+                                </div>
+                                <span asp-validation-for="AgreeToTerms" class="text-danger small"></span>
+                            </div>
+                            <button type="submit" class="btn btn-peach px-5 py-2 flex-shrink-0">Submit for Verification</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center small text-muted-soft mt-4 pt-3 border-top">
+                        Already registered? <a asp-action="Login" class="fw-semibold">Login here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,74 @@
+@model List<AdminCandidateListItem>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Manage Candidates";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Manage Candidates</h2>
+        <p class="text-muted-soft mb-0">View candidate accounts, inspect profiles, or control account access.</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search name or email..." />
+        <button type="submit" class="btn btn-lavender btn-sm px-3">Search</button>
+    </form>
+</div>
+
+<div class="he-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Email</th><th>Mobile</th><th>Applications</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center py-4 text-muted-soft">No candidates found.</td></tr>
+                }
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="text-muted-soft">#@c.CandidateProfileId</td>
+                        <td class="fw-semibold">@c.FullName</td>
+                        <td class="small text-muted-soft">@c.Email</td>
+                        <td class="small">@(c.MobileNumber ?? "—")</td>
+                        <td><span class="badge-soft badge-soft-blue">@c.ApplicationCount</span></td>
+                        <td class="small text-muted-soft">@c.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (c.IsBlocked) { <span class="badge-soft badge-soft-danger">Blocked</span> }
+                            else if (c.IsActive) { <span class="badge-soft badge-soft-success">Active</span> }
+                            else { <span class="badge-soft badge-soft-muted">Inactive</span> }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <a asp-action="CandidateProfile" asp-route-id="@c.CandidateProfileId" class="btn btn-soft-outline btn-sm">Profile</a>
+                                @if (!c.IsActive || c.IsBlocked)
+                                {
+                                    <form asp-action="SetUserStatus" method="post">
+                                        <input type="hidden" name="userId" value="@c.UserId" />
+                                        <input type="hidden" name="statusAction" value="activate" />
+                                        <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="SetUserStatus" method="post">
+                                        <input type="hidden" name="userId" value="@c.UserId" />
+                                        <input type="hidden" name="statusAction" value="deactivate" />
+                                        <button type="submit" class="btn btn-soft-outline btn-sm">Deactivate</button>
+                                    </form>
+                                    <form asp-action="SetUserStatus" method="post" onsubmit="return confirm('Block @c.FullName?');">
+                                        <input type="hidden" name="userId" value="@c.UserId" />
+                                        <input type="hidden" name="statusAction" value="block" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Block</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

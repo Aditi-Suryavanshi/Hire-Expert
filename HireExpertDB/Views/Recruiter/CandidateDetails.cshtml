@@ -1,0 +1,95 @@
+@model CandidateProfile
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Model.User.FullName;
+    var apps = ViewBag.Applications as List<Application> ?? new List<Application>();
+}
+
+<a asp-action="Applications" class="small fw-semibold text-muted-soft d-inline-flex align-items-center mb-3">
+    <i class="bi bi-arrow-left me-1"></i> Back to Applications
+</a>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="he-card p-4 mb-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <img src="@(string.IsNullOrEmpty(Model.ProfilePhotoPath) ? "/images/profile-placeholder.svg" : Model.ProfilePhotoPath)" class="avatar-lg" alt="" />
+                <div>
+                    <h3 class="mb-1">@Model.User.FullName</h3>
+                    <div class="text-muted-soft fw-medium">@(Model.ProfessionalTitle ?? "Candidate")</div>
+                    <div class="small text-muted-soft mt-1">
+                        <i class="bi bi-envelope me-1"></i>@Model.User.Email
+                        @if (!string.IsNullOrEmpty(Model.User.MobileNumber))
+                        {
+                            <span class="ms-3"><i class="bi bi-telephone me-1"></i>@Model.User.MobileNumber</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.CareerSummary))
+            {
+                <h6 class="fw-bold">Professional Summary</h6>
+                <p class="text-muted-soft small">@Model.CareerSummary</p>
+            }
+
+            <h6 class="fw-bold mt-4">Skills</h6>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @foreach (var s in Model.Skills)
+                {
+                    <span class="skill-chip">@s.SkillName <small class="text-muted-soft">(@s.ProficiencyLevel)</small></span>
+                }
+            </div>
+
+            <h6 class="fw-bold">Education</h6>
+            @foreach (var e in Model.Educations.OrderByDescending(x => x.PassingYear))
+            {
+                <div class="p-3 rounded-3 bg-light mb-2">
+                    <div class="fw-bold small">@e.Degree @(!string.IsNullOrEmpty(e.Specialization) ? $"– {e.Specialization}" : "")</div>
+                    <div class="small text-muted-soft">@e.Institution &bull; Class of @e.PassingYear @(!string.IsNullOrEmpty(e.Score) ? $"• {e.Score}" : "")</div>
+                </div>
+            }
+
+            <h6 class="fw-bold mt-4">Work Experience</h6>
+            @if (Model.Experiences.Count == 0)
+            {
+                <p class="small text-muted-soft">No work experience listed.</p>
+            }
+            @foreach (var ex in Model.Experiences.OrderByDescending(x => x.StartDate))
+            {
+                <div class="p-3 rounded-3 bg-light mb-2">
+                    <div class="fw-bold small">@ex.JobTitle at @ex.CompanyName</div>
+                    <div class="small text-muted-soft">@ex.StartDate.ToString("MMM yyyy") – @(ex.IsCurrentlyWorking ? "Present" : ex.EndDate?.ToString("MMM yyyy") ?? "—")</div>
+                    @if (!string.IsNullOrWhiteSpace(ex.Responsibilities))
+                    {
+                        <div class="small mt-1">@ex.Responsibilities</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="he-card p-4">
+            <h5 class="mb-3">Applications To Your Jobs</h5>
+            @foreach (var a in apps)
+            {
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="fw-bold small">@a.Job.Title</div>
+                    <div class="small text-muted-soft mb-2">Applied @a.AppliedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</div>
+                    <span class="badge-soft @BadgeHelper.ApplicationStatusClass(a.Status) mb-2">@BadgeHelper.ApplicationStatusLabel(a.Status)</span>
+                    @if (!string.IsNullOrWhiteSpace(a.CoverLetter))
+                    {
+                        <p class="small bg-light p-2 rounded-2 mt-2 mb-2">@a.CoverLetter</p>
+                    }
+                    @if (a.Resume != null)
+                    {
+                        <a asp-action="DownloadApplicantResume" asp-route-applicationId="@a.Id" class="btn btn-powder btn-sm w-100 mt-1">
+                            <i class="bi bi-download me-1"></i>Download @a.Resume.OriginalFileName
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

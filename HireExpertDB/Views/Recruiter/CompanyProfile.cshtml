@@ -1,0 +1,105 @@
+@model CompanyProfileEditViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Company Profile";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Company Profile</h2>
+        <p class="text-muted-soft mb-0">Keep your employer profile clear and authentic for candidates and verification.</p>
+    </div>
+    <span class="badge-soft @BadgeHelper.VerificationStatusClass(Model.VerificationStatus) fs-6 px-3 py-2">
+        <i class="bi bi-patch-check"></i> @BadgeHelper.VerificationStatusLabel(Model.VerificationStatus)
+    </span>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.VerificationNotes))
+{
+    <div class="he-alert he-alert-info mb-4">
+        <i class="bi bi-chat-left-text-fill"></i>
+        <span><strong>Admin Note:</strong> @Model.VerificationNotes</span>
+    </div>
+}
+
+<form asp-action="CompanyProfile" method="post" enctype="multipart/form-data" class="he-card p-4 p-md-5" data-loading-btn="true">
+    <div asp-validation-summary="ModelOnly" class="he-alert he-alert-danger mb-3"></div>
+
+    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <img src="@(string.IsNullOrEmpty(Model.LogoPath) ? "/images/company-placeholder.svg" : Model.LogoPath)" alt="Company logo" class="company-logo-lg" />
+        <div>
+            <label class="form-label mb-1">Company Logo</label>
+            <input type="file" name="LogoFile" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
+            <span asp-validation-for="LogoFile" class="text-danger small"></span>
+            <div class="form-text small">JPG, PNG, or WEBP (Max 2 MB).</div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="CompanyName" class="form-label"></label>
+            <input asp-for="CompanyName" class="form-control" />
+            <span asp-validation-for="CompanyName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Website" class="form-label"></label>
+            <input asp-for="Website" class="form-control" placeholder="https://company.com" />
+            <span asp-validation-for="Website" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Industry" class="form-label"></label>
+            <input asp-for="Industry" class="form-control" placeholder="e.g. Software Development" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CompanySize" class="form-label"></label>
+            <select asp-for="CompanySize" class="form-select">
+                <option value="">Select size</option>
+                <option>1-10 employees</option>
+                <option>11-50 employees</option>
+                <option>51-200 employees</option>
+                <option>201-500 employees</option>
+                <option>500+ employees</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="FoundedYear" class="form-label"></label>
+            <input asp-for="FoundedYear" type="number" class="form-control" placeholder="e.g. 2018" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ContactEmail" class="form-label"></label>
+            <input asp-for="ContactEmail" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ContactNumber" class="form-label"></label>
+            <input asp-for="ContactNumber" class="form-control" />
+        </div>
+        <div class="col-md-12">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="State" class="form-label"></label>
+            <input asp-for="State" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Country" class="form-label"></label>
+            <input asp-for="Country" class="form-control" />
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-peach px-4"><i class="bi bi-check2-circle me-1"></i> Save Company Profile</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

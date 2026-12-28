@@ -1,0 +1,106 @@
+@model JobSearchViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Find Jobs";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Find Jobs</h2>
+        <p class="text-muted-soft mb-0">@Model.TotalCount active roles available right now.</p>
+    </div>
+</div>
+
+<div class="he-card p-3 mb-4">
+    <form method="get" asp-action="FindJobs" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Keyword</label>
+            <input type="text" name="Query" value="@Model.Query" class="form-control form-control-sm" placeholder="Title, skill, company" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Location</label>
+            <input type="text" name="Location" value="@Model.Location" class="form-control form-control-sm" placeholder="City / Remote" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Category</label>
+            <select name="CategoryId" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Work Mode</label>
+            <select name="WorkMode" class="form-select form-select-sm">
+                <option value="">Any Mode</option>
+                @foreach (var m in Enum.GetValues<WorkMode>())
+                {
+                    <option value="@m" selected="@(Model.WorkMode == m)">@m</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-peach btn-sm py-2">Filter</button>
+        </div>
+    </form>
+</div>
+
+@if (Model.Jobs.Count == 0)
+{
+    <div class="he-empty-state">
+        <div class="empty-icon"><i class="bi bi-search"></i></div>
+        <h5>No jobs matched your search</h5>
+        <a asp-action="FindJobs" class="btn btn-lavender btn-sm mt-2">Show All Jobs</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var job in Model.Jobs)
+        {
+            var isSaved = Model.SavedJobIds.Contains(job.Id);
+            var hasApplied = Model.AppliedJobStatuses.TryGetValue(job.Id, out var status);
+            <div class="col-lg-6">
+                <div class="he-card he-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between gap-3 mb-2">
+                        <div class="d-flex gap-3 min-w-0">
+                            <img src="@(string.IsNullOrEmpty(job.CompanyProfile.LogoPath) ? "/images/company-placeholder.svg" : job.CompanyProfile.LogoPath)" class="company-logo-sm" alt="" />
+                            <div class="min-w-0">
+                                <h5 class="mb-0 text-truncate">@job.Title</h5>
+                                <div class="small text-muted-soft">@job.CompanyProfile.CompanyName</div>
+                            </div>
+                        </div>
+                        <form asp-controller="Jobs" asp-action="ToggleSave" method="post">
+                            <input type="hidden" name="jobId" value="@job.Id" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                            <button type="submit" class="btn btn-sm @(isSaved ? "btn-lavender" : "btn-soft-outline")">
+                                <i class="bi @(isSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 small text-muted-soft my-2">
+                        <span><i class="bi bi-geo-alt"></i> @job.LocationDisplay</span>
+                        <span><i class="bi bi-briefcase"></i> @job.ExperienceDisplay</span>
+                        <span><i class="bi bi-wallet2"></i> @job.SalaryDisplay</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge-soft badge-soft-blue">@BadgeHelper.EmploymentTypeLabel(job.EmploymentType)</span>
+                        <span class="badge-soft badge-soft-lavender">@job.WorkMode</span>
+                        @if (hasApplied)
+                        {
+                            <span class="badge-soft @BadgeHelper.ApplicationStatusClass(status)">@BadgeHelper.ApplicationStatusLabel(status)</span>
+                        }
+                    </div>
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted-soft">@BadgeHelper.RelativeTime(job.ApprovedAtUtc ?? job.CreatedAtUtc)</span>
+                        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="btn btn-peach btn-sm px-3">
+                            @(hasApplied ? "View Details" : "View & Apply")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

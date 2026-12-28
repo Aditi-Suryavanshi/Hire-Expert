@@ -1,0 +1,55 @@
+@model List<SavedJob>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Saved Jobs";
+    var appliedIds = ViewBag.AppliedJobIds as HashSet<int> ?? new HashSet<int>();
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">Saved Jobs</h2>
+    <p class="text-muted-soft mb-0">Bookmarked roles ready whenever you want to apply.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="he-empty-state">
+        <div class="empty-icon"><i class="bi bi-bookmark-heart"></i></div>
+        <h5>No saved jobs yet</h5>
+        <p class="text-muted-soft mb-3">Bookmark jobs while browsing so you can review and apply later.</p>
+        <a asp-action="FindJobs" class="btn btn-peach btn-sm">Browse Jobs</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var s in Model)
+        {
+            var applied = appliedIds.Contains(s.JobId);
+            <div class="col-md-6">
+                <div class="he-card he-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex gap-3 mb-2">
+                        <img src="@(string.IsNullOrEmpty(s.Job.CompanyProfile.LogoPath) ? "/images/company-placeholder.svg" : s.Job.CompanyProfile.LogoPath)" class="company-logo-sm" alt="" />
+                        <div class="min-w-0">
+                            <h5 class="mb-0 text-truncate">@s.Job.Title</h5>
+                            <div class="small text-muted-soft">@s.Job.CompanyProfile.CompanyName &bull; @s.Job.Category.Name</div>
+                        </div>
+                    </div>
+                    <div class="small text-muted-soft d-flex flex-wrap gap-3 my-2">
+                        <span><i class="bi bi-geo-alt"></i> @s.Job.LocationDisplay</span>
+                        <span><i class="bi bi-wallet2"></i> @s.Job.SalaryDisplay</span>
+                        <span>Saved @BadgeHelper.RelativeTime(s.SavedAtUtc)</span>
+                    </div>
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                        <form asp-action="RemoveSavedJob" method="post">
+                            <input type="hidden" name="id" value="@s.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Remove</button>
+                        </form>
+                        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@s.JobId" class="btn btn-peach btn-sm px-3">
+                            @(applied ? "View Application" : "Apply Now")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

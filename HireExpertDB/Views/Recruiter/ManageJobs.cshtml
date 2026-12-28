@@ -1,0 +1,87 @@
+@model List<Job>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Manage Jobs";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Manage Jobs</h2>
+        <p class="text-muted-soft mb-0">View, edit, activate, deactivate, or review applications for your job postings.</p>
+    </div>
+    <a asp-action="PostJob" class="btn btn-peach btn-sm px-3"><i class="bi bi-plus-circle me-1"></i>Post New Job</a>
+</div>
+
+<div class="he-card overflow-hidden">
+    @if (Model.Count == 0)
+    {
+        <div class="he-empty-state border-0">
+            <div class="empty-icon"><i class="bi bi-briefcase"></i></div>
+            <h5>No jobs posted yet</h5>
+            <p class="text-muted-soft mb-3">Create your first job listing to start attracting great candidates.</p>
+            <a asp-action="PostJob" class="btn btn-peach btn-sm">Post New Job</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table he-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Posted</th>
+                        <th>Deadline</th>
+                        <th>Applications</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var j in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@j.Title</div>
+                                <div class="small text-muted-soft">@j.Category.Name &bull; @j.LocationDisplay</div>
+                                @if (!string.IsNullOrWhiteSpace(j.RejectionReason))
+                                {
+                                    <div class="small text-danger mt-1"><i class="bi bi-info-circle me-1"></i>Reason: @j.RejectionReason</div>
+                                }
+                            </td>
+                            <td class="small text-muted-soft">@j.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td class="small text-muted-soft">@j.ApplicationDeadlineUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>
+                                <a asp-action="Applications" asp-route-jobId="@j.Id" class="badge-soft badge-soft-blue text-decoration-none">
+                                    @j.Applications.Count Applicant(s)
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge-soft @BadgeHelper.JobStatusClass(j.Status)">@BadgeHelper.JobStatusLabel(j.Status)</span>
+                                @if (!j.IsActive)
+                                {
+                                    <span class="badge-soft badge-soft-muted ms-1">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@j.Id" class="btn btn-soft-outline btn-sm" title="View"><i class="bi bi-eye"></i></a>
+                                    <a asp-action="PostJob" asp-route-id="@j.Id" class="btn btn-soft-outline btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="ToggleJobActive" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@j.Id" />
+                                        <button type="submit" class="btn btn-soft-outline btn-sm" title="@(j.IsActive ? "Deactivate" : "Activate")">
+                                            <i class="bi @(j.IsActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="DeleteJob" method="post" class="d-inline" onsubmit="return confirm('Delete job \'@j.Title\' permanently?');">
+                                        <input type="hidden" name="id" value="@j.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

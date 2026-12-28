@@ -1,0 +1,73 @@
+@model AdminReportFilterViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Reports & Analytics";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Reports &amp; Analytics</h2>
+        <p class="text-muted-soft mb-0">Filter real database reports and export them to Excel (.xlsx) or PDF.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportReport" asp-route-format="excel" asp-route-reportType="@Model.ReportType" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" class="btn btn-powder btn-sm">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+        </a>
+        <a asp-action="ExportReport" asp-route-format="pdf" asp-route-reportType="@Model.ReportType" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" class="btn btn-peach btn-sm">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+        </a>
+    </div>
+</div>
+
+<div class="he-card report-toolbar">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Report Type</label>
+            <select name="reportType" class="form-select">
+                <option value="applications" selected="@(Model.ReportType == "applications")">Application Report</option>
+                <option value="candidates" selected="@(Model.ReportType == "candidates")">Candidate Registration Report</option>
+                <option value="recruiters" selected="@(Model.ReportType == "recruiters")">Recruiter &amp; Company Report</option>
+                <option value="jobs" selected="@(Model.ReportType == "jobs")">Job Posting Report</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">From Date</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">To Date</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-lavender py-2">Generate</button>
+        </div>
+    </form>
+</div>
+
+<div class="he-card overflow-hidden">
+    <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">@Model.Title</h5>
+        <span class="badge-soft badge-soft-blue">@Model.Rows.Count Records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table he-table mb-0">
+            <thead>
+                <tr>
+                    @foreach (var h in Model.Headers) { <th>@h</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="@Model.Headers.Count" class="text-center py-4 text-muted-soft">No records found in this date range.</td></tr>
+                }
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var cell in row) { <td>@cell</td> }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
